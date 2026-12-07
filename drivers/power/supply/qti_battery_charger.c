@@ -937,9 +937,17 @@ static void handle_notification(struct battery_chg_dev *bcdev, void *data,
 	case BC_USB_STATUS_GET:
 		pst = &bcdev->psy_list[PSY_TYPE_USB];
 		schedule_work(&bcdev->usb_type_work);
+		/*
+		 * Xperia batmon: cam/rut USB phai bao lam moi battery psy
+		 * de cap nhat EXTRA_PLUGGED va charge_counter kip thoi.
+		 */
+		if (bcdev->psy_list[PSY_TYPE_BATTERY].psy)
+			power_supply_changed(bcdev->psy_list[PSY_TYPE_BATTERY].psy);
 		break;
 	case BC_WLS_STATUS_GET:
 		pst = &bcdev->psy_list[PSY_TYPE_WLS];
+		if (bcdev->psy_list[PSY_TYPE_BATTERY].psy)
+			power_supply_changed(bcdev->psy_list[PSY_TYPE_BATTERY].psy);
 		break;
 	default:
 		break;
