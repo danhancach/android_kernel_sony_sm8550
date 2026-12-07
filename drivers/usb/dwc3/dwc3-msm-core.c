@@ -88,6 +88,9 @@
 #define GEN1_U3_EXIT_RSP_RX_CLK(n)	(n)
 #define GEN1_U3_EXIT_RSP_RX_CLK_MASK	GEN1_U3_EXIT_RSP_RX_CLK(0xff)
 
+/* Thanh ghi cau hinh USB2 PHY toan cuc */
+#define DWC3_GUSB2PHYCFG_EUSB2OPMODE	BIT(14)
+
 /* AHB2PHY register offsets */
 #define PERIPH_SS_AHB2PHY_TOP_CFG 0x10
 
@@ -7047,6 +7050,17 @@ static int dwc3_otg_start_host(struct dwc3_msm *mdwc, int on)
 			dev_dbg(mdwc->dev, "LU3:%08x\n",
 				dwc3_msm_read_reg(mdwc->base,
 					DWC31_LINK_LU3LFPSRXTIM(0)));
+		}
+
+		/*
+		 * Ghi GUSB2PHYCFG.eUSB2OPMODE = 1 de sua loi tuan thu USB2 host
+		 * khi phat lenh TEST_J / TEST_K cho D+ / D- high.
+		 */
+		if (mdwc->use_eusb2_phy) {
+			u32 reg = dwc3_msm_read_reg(mdwc->base, DWC3_GUSB2PHYCFG(0));
+
+			dwc3_msm_write_reg(mdwc->base, DWC3_GUSB2PHYCFG(0),
+				reg | DWC3_GUSB2PHYCFG_EUSB2OPMODE);
 		}
 
 		/* xHCI should have incremented child count as necessary */
